@@ -1,18 +1,14 @@
 #!/usr/bin/bash
 # Trio WES analysis: FASTQ -> annotated, filtered variant table
-# Usage: adjust the paths below, then: bash runAnalysis.sh
 
 echo "# Analysis starts :"`date`
 
-# --- set environment -------------------------------------------------
-
-SOURCE_DIR=`pwd`   # main project directory
-CORES=4            # cpus to use
+SOURCE_DIR=`pwd`   
+CORES=4            
 
 TOOLS=$SOURCE_DIR/tools
 ANNOVAR=$TOOLS/annovar
 
-# genome data and resources
 REF_GENOME=$SOURCE_DIR/data/hg19/chr22.fa
 RAWDATA_DIR=$SOURCE_DIR/corpasome/fastq
 TARGETS=$SOURCE_DIR/data/hg19/chr22.exons.bed
@@ -20,7 +16,6 @@ dbsnp=$SOURCE_DIR/data/hg19/dbsnp_138.b37.chr22.vcf
 indels=$SOURCE_DIR/data/hg19/Mills_and_1000G_gold_standard.indels.b37.chr22.vcf
 candidateGenes=$SOURCE_DIR/data/candidateGenes/genelist.ids
 
-# the family trio
 father=dad
 mother=mom
 child=daughter
@@ -29,13 +24,11 @@ pedfile=$SOURCE_DIR/corpasome/pedigree/corpasome.ped
 
 cd $SOURCE_DIR/corpasome
 
-# --- prepare genome ---------------------------------------------------
 
 $TOOLS/bin/bwa index $REF_GENOME
 $TOOLS/bin/samtools faidx $REF_GENOME
 
-# --- read QC (fastqc) --------------------------------------------------
-# http://www.bioinformatics.babraham.ac.uk/projects/fastqc
+# read QC (fastqc) 
 
 mkdir fastqc
 cd fastqc
@@ -52,7 +45,7 @@ do
     echo "# fastqc $i processing done: "`date`
 done
 
-# --- 1. read mapping (bwa) ---------------------------------------------
+# 1. read mapping (bwa)
 
 mkdir ../bam
 cd ../bam
@@ -69,7 +62,6 @@ do
     echo "# mapping $i reads done:"`date`
 done
 
-# sort and index the bam files
 for i in $father $mother $child
 do
     echo "# sorting $i bam file started:"`date`
@@ -81,8 +73,7 @@ do
     echo "# sorting $i bam file done:"`date`
 done
 
-# --- 2. GATK3 best practices -------------------------------------------
-# http://www.broadinstitute.org/gatk/guide/best-practices -> DNAseq
+# 2. GATK3 best practices 
 
 ## 2.1 mark duplicates
 
@@ -132,7 +123,7 @@ do
   echo "# recalibration of basecalling scores ended for $i: "`date`
 done
 
-# --- 4. coverage over exon targets --------------------------------------
+# 4. coverage over exon targets 
 
 mkdir ../coverage
 cd ../coverage
@@ -149,8 +140,7 @@ do
     echo "# calculate exon $i coverages done: "`date`
 done
 
-# --- 5. variant calling --------------------------------------------------
-
+#5. variant calling 
 ## 5.1 GATK HaplotypeCaller (alternative; slow on full exomes, run overnight)
 
 #mkdir ../variants_gatk
@@ -169,14 +159,12 @@ done
 mkdir ../variants_samtools
 cd ../variants_samtools
 
-# mpileup over the target regions for all three samples together
 echo "# samtools mpileup started : "`date`
 
 $TOOLS/bin/samtools mpileup -u -l $TARGETS -f $REF_GENOME ../bam/$father.chr22.recal.bam ../bam/$mother.chr22.recal.bam ../bam/$child.chr22.recal.bam >corpasome.trio.chr22.raw.bcf 2>mpilup.log
 
 echo "# samtools mpileup ended : "`date`
 
-# call variants and filter by quality
 echo "# bcftools started : "`date`
 
 $TOOLS/bin/bcftools view -bvcg corpasome.trio.chr22.raw.bcf >corpasome.trio.chr22.snps.bcf
@@ -185,7 +173,7 @@ $TOOLS/bin/bcftools view corpasome.trio.chr22.snps.bcf | vcfutils.pl varFilter -
 
 echo "# bcftools mpileup ended : "`date`
 
-# --- 6. functional analysis ----------------------------------------------
+# 6. functional analysis 
 
 ## 6.1 preprocess vcf: split multi-allelic rows, convert to annovar input format
 
