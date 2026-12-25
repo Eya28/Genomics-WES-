@@ -1,9 +1,5 @@
 
-# ============================================================
 # Trio WES analysis: Zellweger syndrome case (Corpasome dataset)
-# R analysis extracted from the project report.
-# Data paths point to outputs of runAnalysis.sh - see README.
-# ============================================================
 
 #| include: false
 library(tidyverse)
@@ -13,9 +9,7 @@ library(pedtools)
 library(gt)
 
 
-# -------------------------------------------------------------
 # Pedigree for the family trio
-# -------------------------------------------------------------
 #| fig-width: 3
 #| fig-height: 2
 
@@ -34,9 +28,7 @@ plot(corpa_trio,
      aff = "daughter")
 
 
-# -------------------------------------------------------------
 # Variant annotation and filtering
-# -------------------------------------------------------------
 annotated_variants <- read_tsv("data/ZellwegerSyndrome/corpasome/variants_samtools/corpasome.trio.chr22.snps.filtered.annovar.tsv",
                                show_col_types = FALSE)
 
@@ -78,10 +70,10 @@ dmg_variants |>
   inner_join(cand_genes, join_by(Gene.refGene == genes)) -> called_variant
 
 
-# -------------------------------------------------------------
+
+
+
 # Quality control
-# -------------------------------------------------------------
-# Function to create a tibble for all samples, indicating if the quality metrics were passed, warned or failed:
 
 summary_report_processing <- function(main_folder) {
   folders <- list.dirs(main_folder, full.names = TRUE, recursive = FALSE)
@@ -112,7 +104,6 @@ summary_report_processing("data/ZellwegerSyndrome/corpasome/fastqc") |>
                               str_extract(folder, "\\.(\\d+)_", group = 1),
                               sep = "_")) -> QC_metrics
 
-# A visualization of all the quality metrics per sample. 
 QC_metrics |> 
   pivot_longer(cols = -c(clean_folder, folder),  
                names_to = "Metric", 
@@ -132,10 +123,11 @@ QC_metrics |>
 all_QC
 
 
-# -------------------------------------------------------------
+
+
+
+
 # Read statistics
-# -------------------------------------------------------------
-# Function to retrieve information (lines 2-8) about all the samples and to create a tibble:
 
 basic_report_processing <- function(main_folder, skip, lines) {
   folders <- list.dirs(main_folder, full.names = TRUE, recursive = FALSE)
@@ -176,10 +168,9 @@ gt(fastqc_control1) |>
   tab_options(table.align = "left") -> table1
 
 
-# -------------------------------------------------------------
+
+
 # Quality scores across all bases
-# -------------------------------------------------------------
-# Function to create a tibble for all samples with information from lines 13 to 50, needed to create the plots for per base sequence quality:
 
 rqm <- function(main_folder, skip, lines) {
   folders <- list.dirs(main_folder, full.names = TRUE, recursive = FALSE)
@@ -215,10 +206,10 @@ rqm <- function(main_folder, skip, lines) {
 rqm("data/ZellwegerSyndrome/corpasome/fastqc", 13, 50) -> fastqc_control_2
 
 
-# -------------------------------------------------------------
+
+
+
 # Quality scores across all bases
-# -------------------------------------------------------------
-# Plots for per base sequence quality (quality scores across all bases) for each sample:
 
 fastqc_control_2 |>
   group_by(folder) |> 
@@ -251,9 +242,7 @@ fastqc_control_2 |>
 qc_graph_pbsq
 
 
-# -------------------------------------------------------------
 # Read statistics
-# -------------------------------------------------------------
 read_stats <- read_delim("data/bam_summary.txt",
                          col_names = c("Individual", "Reads", "File"),
                          show_col_types = FALSE)
@@ -272,9 +261,10 @@ read_stats |>
   tab_options(table.align = "left") -> table2
 
 
-# -------------------------------------------------------------
+
+
+
 # Exonic and intronic variants
-# -------------------------------------------------------------
 annotated_variants|>
   filter(Func.refGene %in% c("exonic")) -> exonic_var
 
@@ -296,9 +286,9 @@ annotated_variants |>
   tab_options(table.align = "left") -> table3_1
 
 
-# -------------------------------------------------------------
+
+
 # Exonic and intronic variants
-# -------------------------------------------------------------
 annotated_variants|>
 # recessive filtering
   filter(corpasome_dad == "01",
@@ -324,10 +314,10 @@ uncommon_SNP |>
   tab_options(table.align = "left") -> table3_2
 
 
-# -------------------------------------------------------------
+
+
 # Exonic variant types
-# -------------------------------------------------------------
-# Table containing different exonic variant types:
+
 annotated_variants|>
   filter(Func.refGene %in% c("exonic")) |> 
   group_by(ExonicFunc.refGene) |> 
@@ -339,10 +329,7 @@ annotated_variants|>
   tab_options(table.align = "left") -> table3_3
 
 
-# -------------------------------------------------------------
-# Exonic variant types
-# -------------------------------------------------------------
-# Table containing different exonic variant types fter all the filtering steps:
+# Exonic variant type: Table containing different exonic variant types fter all the filtering steps:
 exonic |> 
   group_by(ExonicFunc.refGene) |> 
   summarise(n = n()) |> 
@@ -353,9 +340,7 @@ exonic |>
   tab_options(table.align = "left") -> table3_4
 
 
-# -------------------------------------------------------------
 # Transition vs transversion ratio
-# -------------------------------------------------------------
 #| warning: false
 
 annotated_variants |>
@@ -387,9 +372,7 @@ ts_tv |>
   tab_options(table.align = "left") -> table4_1 
 
 
-# -------------------------------------------------------------
 # Transition vs transversion ratio
-# -------------------------------------------------------------
 ts_tv |> 
   summarize(t_sum = sum(Count), .by = Type) |> 
   pivot_wider(names_from = Type, 
@@ -472,9 +455,7 @@ results_IGV |>
   tab_options(table.align = "left") -> table6
 
 
-# -------------------------------------------------------------
 # Gene and exon coverage
-# -------------------------------------------------------------
 #These results were obtained from shell - using the following code:
 
 #position=18562674	
@@ -521,7 +502,6 @@ exon_coverage_s |>
   tab_options(table.align = "left") -> table7_2
 
 
-# -------------------------------------------------------------
 # Pathogenicity
 # -------------------------------------------------------------
 # MUTATION DATA pasted in the MutationMapper:
